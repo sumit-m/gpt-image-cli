@@ -203,7 +203,7 @@ mod tests {
         }
         assert_eq!(model.size_of(&res, "16:9"), Some((1672, 941)));
         assert_eq!(model.size_of(&res, "auto"), None);
-        assert_eq!(model.aspect_default.as_deref(), Some("auto"));
+        assert_eq!(model.aspect_default.as_deref(), Some("1:1"));
         assert_eq!(model.nearest_aspect(1920, 1080), Some("16:9"));
         assert_eq!(model.nearest_aspect(1000, 1010), Some("1:1"));
         assert_eq!(model.to_json()["sizes"][&res]["2:3"], "1024x1536");

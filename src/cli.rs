@@ -727,7 +727,7 @@ mod tests {
         let plain = resolve(&models, &none, &Preset::default(), "GPT Image 2", false).unwrap();
         assert_eq!(
             (plain.aspect.as_deref(), plain.background.as_str()),
-            (Some("auto"), "opaque")
+            (Some("1:1"), "opaque")
         );
         let from_images = resolve(&models, &none, &Preset::default(), "gpt-image-2", true).unwrap();
         assert_eq!(from_images.aspect, None);

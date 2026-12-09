@@ -1,5 +1,5 @@
-# Builds this repository's Linux x86_64 release (the agent that drives it takes the CLI
-# from this release).
+# Builds this repository's Linux x86_64 release, then has sumit-m/gpt-image-agent
+# rebuild with it: a Buzz server takes the CLI from gpt-image-agent's release.
 # Every push to the default branch builds one, and so does a server-<date>
 # tag (buzz-agents server/release.sh tags every repo).
 name: Release
@@ -40,3 +40,12 @@ jobs:
           # The newest 10 releases stay.
           gh release list --limit 100 --json tagName,createdAt --jq 'sort_by(.createdAt) | reverse | .[10:][] | .tagName' |
             xargs -r -n1 gh release delete --yes --cleanup-tag
+      - name: Rebuild gpt-image-agent with this CLI
+        env:
+          GH_TOKEN: ${{ secrets.RELEASE_TOKEN }}
+        run: |
+          if [[ -z "$GH_TOKEN" ]]; then
+            echo "::warning::no RELEASE_TOKEN secret, so sumit-m/gpt-image-agent isn't rebuilt with this CLI"
+            exit 0
+          fi
+          gh api repos/sumit-m/gpt-image-agent/dispatches -f event_type=cli-release

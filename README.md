@@ -45,7 +45,7 @@ gpt-image gen --count 3 "a lighthouse in a storm" --output out/
 |---|---|---|
 | `--prompt "<text>"` | the loose words | any text |
 | `--model <m>` | `gpt-image-2` | an id or display name from `models.ini` (the backend picks the model itself) |
-| `--aspect <a>` | `auto` (the backend picks); with `--image`, the first image's nearest | `2:3`, `3:2`, `4:3`, `3:4`, `1:1`, `9:16`, `16:9`, `auto` |
+| `--aspect <a>` | `1:1` (`aspect_default`); with `--image`, the first image's nearest; `auto`: the backend picks | `2:3`, `3:2`, `4:3`, `3:4`, `1:1`, `9:16`, `16:9`, `auto` |
 | `--background <b>` | `opaque` | `opaque`, `transparent` (an RGBA PNG) |
 | `--count <n>` | 1 | 1–10, one request each, each saved as it lands |
 | `--image <path\|url>` | | repeat, up to 5: PNG, JPEG, WebP or GIF, 25 MB each |
