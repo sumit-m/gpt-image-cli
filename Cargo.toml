@@ -1,0 +1,23 @@
+[package]
+name = "gpt-image-cli"
+version = "0.1.0"
+edition = "2021"
+description = "gpt-image: OpenAI gpt-image-2 images on a ChatGPT plan, with imagine's commands"
+license = "MIT"
+publish = false
+
+[[bin]]
+name = "gpt-image"
+path = "src/main.rs"
+
+[dependencies]
+base64 = "0.22"
+getrandom = "0.3"
+humantime = "2"
+imagesize = "0.13"
+serde_json = "1"
+ureq = { version = "2", features = ["json", "proxy-from-env"] }
+
+[profile.release]
+strip = true
+lto = true

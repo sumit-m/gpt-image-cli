@@ -1,0 +1,42 @@
+# Builds this repository's Linux x86_64 release (the agent that drives it takes the CLI
+# from this release).
+# Every push to the default branch builds one, and so does a server-<date>
+# tag (buzz-agents server/release.sh tags every repo).
+name: Release
+
+on:
+  push:
+    branches: [master]
+    tags: ["server-*"]
+
+permissions:
+  contents: write
+
+# A newer push cancels an older build: the latest release is the newest commit.
+concurrency:
+  group: server-release
+  cancel-in-progress: true
+
+jobs:
+  release:
+    # Its glibc (24.04) runs on the server's Ubuntu 26.04.
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: rustup update stable --no-self-update && rustup default stable
+      - run: cargo build --release --locked
+      - name: Package
+        run: |
+          tar -czf gpt-image-cli-linux-x86_64.tar.gz target/release/gpt-image models.ini presets.ini
+          sha256sum gpt-image-cli-linux-x86_64.tar.gz > SHA256SUMS
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          # A branch push is tagged here; a pushed server-* tag is used as it is.
+          if [[ "$GITHUB_REF" == refs/tags/* ]]; then tag="$GITHUB_REF_NAME"; else tag="server-$(date -u +%Y.%m.%d-%H%M)-${GITHUB_SHA::7}"; fi
+          gh release create "$tag" gpt-image-cli-linux-x86_64.tar.gz SHA256SUMS --target "$GITHUB_SHA" --title "$tag" --notes "Linux x86_64 build of $GITHUB_SHA."
+          # The newest 10 releases stay.
+          gh release list --limit 100 --json tagName,createdAt --jq 'sort_by(.createdAt) | reverse | .[10:][] | .tagName' |
+            xargs -r -n1 gh release delete --yes --cleanup-tag
