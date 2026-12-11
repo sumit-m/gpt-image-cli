@@ -1,13 +1,13 @@
 # Builds this repository's Linux x86_64 release, then has sumit-m/gpt-image-agent
 # rebuild with it: a Buzz server takes the CLI from gpt-image-agent's release.
-# Every push to the default branch builds one, and so does a server-<date>
+# Every push to the default branch builds one, and so does a gpt-image-cli-<date>
 # tag (buzz-agents server/release.sh tags every repo).
 name: Release
 
 on:
   push:
     branches: [master]
-    tags: ["server-*"]
+    tags: ["gpt-image-cli-*"]
 
 permissions:
   contents: write
@@ -34,8 +34,8 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
         run: |
-          # A branch push is tagged here; a pushed server-* tag is used as it is.
-          if [[ "$GITHUB_REF" == refs/tags/* ]]; then tag="$GITHUB_REF_NAME"; else tag="server-$(date -u +%Y.%m.%d-%H%M)-${GITHUB_SHA::7}"; fi
+          # A branch push is tagged here; a pushed gpt-image-cli-* tag is used as it is.
+          if [[ "$GITHUB_REF" == refs/tags/* ]]; then tag="$GITHUB_REF_NAME"; else tag="gpt-image-cli-$(date -u +%Y.%m.%d-%H%M)-${GITHUB_SHA::7}"; fi
           gh release create "$tag" gpt-image-cli-linux-x86_64.tar.gz SHA256SUMS --target "$GITHUB_SHA" --title "$tag" --notes "Linux x86_64 build of $GITHUB_SHA."
           # The newest 10 releases stay.
           gh release list --limit 100 --json tagName,createdAt --jq 'sort_by(.createdAt) | reverse | .[10:][] | .tagName' |
